@@ -19,18 +19,23 @@ a.btn{display:inline-block;background:#c6f432;color:#111;text-decoration:none;fo
 a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 small{display:block;margin-top:28px;color:#8a877f}
 small a{color:#b9b6ad}
+ol{text-align:left;color:#d9d7cf;margin:0 auto 24px;max-width:24em;padding-left:1.3em}ol li{margin:6px 0}#add{display:none}.add #add{display:block}.add #msg{display:none}
 </style>
 </head>
 <body>
 <main>
   <img src="icon.svg" alt="">
   <h1>FITCORE<span>.</span></h1>
-  <p>Build a stronger you. Opening FITCORE in Claude, where your training and meals sync across devices.</p>
+  <p id="msg">Build a stronger you. Opening FITCORE in Claude, where your training and meals sync across devices.</p>
+  <div id="add"><p>Add FITCORE to your home screen:</p><ol id="steps"></ol></div>
   <a class="btn" id="go" href="https://claude.ai/artifact/BMWmU7hRgQ849VT6FgFG6x">Open FITCORE</a>
   <small>Not opening? Tap the button. No Claude account here? <a href="offline.html">Use the device-only version</a>.</small>
 </main>
 <script>
-setTimeout(()=>location.replace(document.getElementById('go').href),400);
+if(/[?&]add\b/.test(location.search)){document.body.classList.add('add');
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ document.getElementById('steps').innerHTML=ios?'<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>':'<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li>';
+}else setTimeout(()=>location.replace(document.getElementById('go').href),400);
 </script>
 </body>
 </html>
