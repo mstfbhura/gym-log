@@ -32,7 +32,9 @@ ol{text-align:left;color:#d9d7cf;margin:0 auto 24px;max-width:24em;padding-left:
   <small>Not opening? Tap the button. No Claude account here? <a href="offline.html">Use the device-only version</a>.</small>
 </main>
 <script>
-if(/[?&]add\b/.test(location.search)){document.body.classList.add('add');
+let seen=0;try{seen=+localStorage.getItem('fitcore.addseen')||0;if(!seen)localStorage.setItem('fitcore.addseen',Date.now())}catch(e){}
+// A home screen icon saved from the ?add page opens ?add again: after 10 minutes, treat it as the app and open FITCORE.
+if(/[?&]add\b/.test(location.search)&&!(seen&&Date.now()-seen>6e5&&!/[?&]help\b/.test(location.search))){document.body.classList.add('add');
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  document.getElementById('steps').innerHTML=ios?'<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>':'<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li>';
 }else setTimeout(()=>location.replace(document.getElementById('go').href),400);

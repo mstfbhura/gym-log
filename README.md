@@ -13,3 +13,7 @@ A personal fitness app for heavy lifting and muscle gain, in a single HTML file.
 The site at https://mstfbhura.github.io/gym-log/ opens the app in Claude, where data syncs across devices. `offline.html` is the same app saving to the browser only.
 
 Outside Claude, data is saved in the browser's local storage on that device. The photo and text calorie estimates need Claude, so they are hidden when the page is opened outside Claude.
+
+## Updates
+
+The home screen icon opens this launcher, which forwards to the FITCORE artifact on Claude. That link never changes, so every update to the artifact reaches the icon automatically. `offline.html` updates when this repo is pushed. Keep the artifact link, `start_url` and the launcher's file name unchanged so existing home screen icons keep working.
