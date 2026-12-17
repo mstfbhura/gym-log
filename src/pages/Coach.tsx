@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
-import * as stylex from '@stylexjs/stylex';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
+import {Markdown} from '@astryxdesign/core/Markdown';
 import {Button} from '@astryxdesign/core/Button';
 import {Token} from '@astryxdesign/core/Token';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -14,7 +14,6 @@ import {clearAsk, go, useUI} from '../lib/ui';
 import {aiErrorText, askCoachAI, useAI} from '../lib/ai';
 import {CQ} from '../lib/coach';
 
-const styles = stylex.create({pre: {whiteSpace: 'pre-wrap'}});
 
 const HELLO = "Hi, I'm your FITCORE coach. I can see your training, food and body data. Ask me anything, or pick a question below.";
 
@@ -140,18 +139,26 @@ export default function Coach() {
             {msgs.map((m, i) => (
               <ChatMessage key={i} sender={m.r === 'u' ? 'user' : 'assistant'}>
                 <ChatMessageBubble variant={m.r === 'u' ? 'filled' : 'ghost'}>
-                  <Text display="block" textWrap="pretty" xstyle={styles.pre}>
-                    {m.t}
-                  </Text>
+                  {m.r === 'u' ? (
+                    <Text display="block" textWrap="pretty">
+                      {m.t}
+                    </Text>
+                  ) : (
+                    <Markdown density="compact">{m.t}</Markdown>
+                  )}
                 </ChatMessageBubble>
               </ChatMessage>
             ))}
             {reply !== null && (
               <ChatMessage sender="assistant">
                 <ChatMessageBubble variant="ghost">
-                  <Text display="block" color={reply ? 'primary' : 'secondary'} xstyle={styles.pre}>
-                    {reply || 'Thinking…'}
-                  </Text>
+                  {reply ? (
+                    <Markdown density="compact" isStreaming>
+                      {reply}
+                    </Markdown>
+                  ) : (
+                    <Text color="secondary">Thinking…</Text>
+                  )}
                 </ChatMessageBubble>
               </ChatMessage>
             )}

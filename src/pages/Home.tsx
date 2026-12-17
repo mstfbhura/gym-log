@@ -5,7 +5,6 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Theme} from '@astryxdesign/core/theme';
-import * as stylex from '@stylexjs/stylex';
 import {themes, defaultThemeSlug} from '../astryx-themes';
 import {isAIOn, useAI} from '../lib/ai';
 import {Token} from '@astryxdesign/core/Token';
@@ -40,20 +39,11 @@ import {Ring, WaterGlass} from '../components/visuals';
 import {CQ} from '../lib/coach';
 import {buzz} from '../lib/fx';
 
-const hs = stylex.create({
-  // A lime glow over the dark card, so the day's plan is the first thing you see.
-  hero: {
-    borderRadius: 'var(--radius-container)',
-    backgroundImage:
-      'radial-gradient(120% 140% at 100% 0%, var(--color-accent-muted) 0%, transparent 55%), linear-gradient(160deg, var(--color-background-surface), var(--color-background-body))',
-  },
-});
-
 function HeroShell({children}: {children: React.ReactNode}) {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="dark">
-      <Card padding={0} elevation="med">
-        <VStack gap={4} padding={5} xstyle={hs.hero}>
+      <Card elevation="med">
+        <VStack gap={4}>
           {children}
           <Level />
         </VStack>

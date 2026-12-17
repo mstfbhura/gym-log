@@ -20,7 +20,7 @@ import Goals from './pages/Goals';
 import LiveWorkout from './pages/LiveWorkout';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {isAIOn, useAI} from './lib/ai';
-import {BottomNav, BottomNavSpacer} from './components/BottomNav';
+import {BottomNav} from './components/BottomNav';
 
 export type NavItem = [View, string, typeof House];
 
@@ -101,12 +101,11 @@ export default function App({mode, onToggleMode}: {mode: 'light' | 'dark'; onTog
           content={
             <LayoutContent padding={isPhone ? 3 : 4}>
               <Page />
-              {isPhone && <BottomNavSpacer />}
             </LayoutContent>
           }
+          footer={isPhone ? <BottomNav items={nav} view={view} /> : undefined}
         />
       </AppShell>
-      {isPhone && <BottomNav items={nav} view={view} />}
       <LiveWorkout />
     </>
   );

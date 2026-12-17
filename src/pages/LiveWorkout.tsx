@@ -2,7 +2,6 @@
 // countdown between sets, and a summary at the end.
 
 import {useEffect, useRef, useState} from 'react';
-import * as stylex from '@stylexjs/stylex';
 import {Dialog} from '@astryxdesign/core/Dialog';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
@@ -25,7 +24,6 @@ import {useTimer} from '../lib/timer';
 import {beep, buzz, confetti, unlockAudio} from '../lib/fx';
 import {Ring} from '../components/visuals';
 
-const styles = stylex.create({column: {marginInline: 'auto'}});
 
 type Vals = Record<string, {w: number; r: number}>;
 
@@ -310,9 +308,11 @@ export default function LiveWorkout() {
         </HStack>
         <ProgressBar label="Exercises done" isLabelHidden value={doneCount} max={list.length} />
         <StackItem size="fill" isScrollable>
-          <VStack padding={4} maxWidth={560} width="100%" xstyle={styles.column}>
-            {body}
-          </VStack>
+          <HStack hAlign="center">
+            <VStack padding={4} maxWidth={560} width="100%">
+              {body}
+            </VStack>
+          </HStack>
         </StackItem>
       </VStack>
     </Dialog>
