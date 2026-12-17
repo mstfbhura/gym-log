@@ -24,7 +24,7 @@ import {fmtD, r0, today, uid} from '../lib/dates';
 import {getDay, mealIdx, nextFoods, recentFoods, targets, totals} from '../lib/logic';
 import {useStore} from '../lib/store';
 import {askCoach, go, useRoute} from '../lib/ui';
-import {aiErrorText, estimateFood, estimatePhoto, makeMealPlan, swapMeal, useAI, type Estimate} from '../lib/ai';
+import {aiErrorText, estimateFood, estimatePhoto, isAIOn, makeMealPlan, swapMeal, useAI, type Estimate} from '../lib/ai';
 import {shrink, toDataURL} from '../lib/fx';
 import type {DietPrefs, PlannedMeal} from '../lib/types';
 
@@ -38,7 +38,7 @@ const macro = (f: {p: number; c: number; f: number}) => `P ${r0(f.p)} · C ${r0(
 
 function AINote() {
   const ai = useAI();
-  if (ai.state === 'ready' || ai.state === 'checking') return null;
+  if (ai.state !== 'needs-code') return null;
   return (
     <Banner
       status="info"
@@ -172,6 +172,24 @@ function Today() {
         <Card>
           <VStack gap={3}>
             <Heading level={2}>Nutrition {cur === today() ? 'today' : fmtD(cur)}</Heading>
+            <HStack gap={5} wrap="wrap">
+              <VStack gap={0}>
+                <Text size="4xl" weight="bold" hasTabularNumbers>
+                  {Math.abs(r0(lk)).toLocaleString()}
+                </Text>
+                <Text type="supporting" color="secondary">
+                  kcal {lk < 0 ? 'over' : 'left'}
+                </Text>
+              </VStack>
+              <VStack gap={0}>
+                <Text size="4xl" weight="bold" hasTabularNumbers color={lp <= 0 ? 'accent' : 'primary'}>
+                  {Math.abs(r0(lp))} g
+                </Text>
+                <Text type="supporting" color="secondary">
+                  protein {lp <= 0 ? 'over target' : 'to go'}
+                </Text>
+              </VStack>
+            </HStack>
             {M.map(([n, v, g, u]) => (
               <ProgressBar
                 key={n}
@@ -199,7 +217,7 @@ function Today() {
                 {next.map(foodRow)}
               </List>
             )}
-            {lk > 50 && (
+            {lk > 50 && isAIOn(ai) && (
               <HStack>
                 <Button
                   size="sm"
@@ -350,7 +368,7 @@ function Today() {
               </VStack>
             )}
             <TextInput label="Food" value={form.n} onChange={n => setForm(x => ({...x, n}))} width="100%" />
-            <Grid columns={{minWidth: 110}} gap={2}>
+            <Grid columns={{minWidth: 84, max: 4}} gap={2}>
               <NumberInput label="Calories" value={form.k} onChange={k => setForm(x => ({...x, k}))} min={0} />
               <NumberInput label="Protein" units="g" value={form.p} onChange={p => setForm(x => ({...x, p}))} min={0} />
               <NumberInput label="Carbs" units="g" value={form.c} onChange={c => setForm(x => ({...x, c}))} min={0} />
@@ -616,16 +634,23 @@ function Grocery() {
 
 export default function Diet() {
   const {sub} = useRoute();
-  const tab = TABS.some(t => t[0] === sub) ? sub : 'today';
+  const {S} = useStore();
+  const ai = useAI();
+  // Meal plans and their grocery lists come from the AI service.
+  const hasPlan = !!S.P?.mealplan;
+  const tabs = TABS.filter(t => t[0] === 'today' || isAIOn(ai) || hasPlan);
+  const tab = tabs.some(t => t[0] === sub) ? sub : 'today';
   return (
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-        <Heading level={1}>Diet</Heading>
-        <SegmentedControl label="Diet section" value={tab} onChange={v => go('diet', v)}>
-          {TABS.map(([v, l]) => (
-            <SegmentedControlItem key={v} value={v} label={l} />
-          ))}
-        </SegmentedControl>
+        <Heading level={1} type="display-3">Diet</Heading>
+        {tabs.length > 1 && (
+          <SegmentedControl label="Diet section" value={tab} onChange={v => go('diet', v)}>
+            {tabs.map(([v, l]) => (
+              <SegmentedControlItem key={v} value={v} label={l} />
+            ))}
+          </SegmentedControl>
+        )}
       </HStack>
       {tab === 'today' && <Today />}
       {tab === 'plan' && <MealPlan />}

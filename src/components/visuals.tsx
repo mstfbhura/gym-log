@@ -237,10 +237,10 @@ export function TargetBar({value, max, target, isOver, label}: {value: number; m
 }
 
 /** A glass that fills with water. */
-export function WaterGlass({fill}: {fill: number}) {
+export function WaterGlass({fill, scale = 1}: {fill: number; scale?: number}) {
   const h = Math.max(0, Math.min(1, fill)) * 74;
   return (
-    <svg {...stylex.props(s.glass)} width="64" height="84" viewBox="0 0 64 84" aria-hidden="true">
+    <svg {...stylex.props(s.glass)} width={64 * scale} height={84 * scale} viewBox="0 0 64 84" aria-hidden="true">
       <defs>
         <clipPath id="glass">
           <path d="M3 2 H61 V70 Q61 82 49 82 H15 Q3 82 3 70 Z" />

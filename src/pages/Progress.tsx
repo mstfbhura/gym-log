@@ -17,6 +17,7 @@ import {Trash2} from 'lucide-react';
 import {WDN} from '../lib/data';
 import {ICONS} from '../lib/shapes';
 import {addDays, fmtD, parse, r0, today, uid} from '../lib/dates';
+import {isAIOn, useAI} from '../lib/ai';
 import {BADGES, e1, getDay, stats, targets, totals} from '../lib/logic';
 import {useStore} from '../lib/store';
 import {shrink, toDataURL} from '../lib/fx';
@@ -34,7 +35,7 @@ function Stat({title, big, sub, tone}: {title: string; big: string; sub: string;
         <Text type="supporting" color="secondary">
           {title}
         </Text>
-        <Text size="2xl" weight="bold" hasTabularNumbers>
+        <Text size="3xl" weight="bold" hasTabularNumbers>
           {big}
         </Text>
         <HStack gap={1} vAlign="center">
@@ -85,7 +86,10 @@ export default function Progress() {
   const vol = wk.reduce((a, d) => a + d.sets.reduce((b, s) => b + s.w * s.r, 0), 0);
   const good = dW != null && (S.P && +(S.P.goal ?? 0) < 0 ? dW < 0 : dW > 0);
   const all = stats(S);
-  const on = BADGES.filter(b => b.test(all, S));
+  const ai = useAI();
+  // Keep the coach badge only if it is earned or the coach is available.
+  const badges = BADGES.filter(b => b.id !== 'ask' || isAIOn(ai) || b.test(all, S));
+  const on = badges.filter(b => b.test(all, S));
 
   /* strength */
   const exs = useMemo(() => {
@@ -180,7 +184,7 @@ export default function Progress() {
 
   return (
     <VStack gap={4}>
-      <Heading level={1}>Progress</Heading>
+      <Heading level={1} type="display-3">Progress</Heading>
 
       <Grid columns={{minWidth: 200}} gap={3}>
         <Stat
@@ -203,17 +207,17 @@ export default function Progress() {
           <HStack hAlign="between" vAlign="center">
             <Heading level={2}>Achievements</Heading>
             <Text color="secondary">
-              {on.length} of {BADGES.length}
+              {on.length} of {badges.length}
             </Text>
           </HStack>
           <Grid columns={{minWidth: 150}} gap={2}>
-            {BADGES.map(b => {
+            {badges.map(b => {
               const isOn = on.includes(b);
               return (
-                <Card key={b.id} variant={isOn ? 'default' : 'muted'} padding={3}>
+                <Card key={b.id} variant={isOn ? 'default' : 'transparent'} elevation={isOn ? 'low' : 'none'} padding={3}>
                   <VStack gap={1}>
                     <BadgeIcon path={ICONS[b.icon]} isOn={isOn} />
-                    <Text weight="semibold" color={isOn ? 'primary' : 'secondary'}>
+                    <Text weight="semibold" color={isOn ? 'primary' : 'disabled'}>
                       {b.name}
                     </Text>
                     <Text type="supporting" color="secondary">

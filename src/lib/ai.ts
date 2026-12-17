@@ -45,6 +45,9 @@ export async function setCode(code: string) {
   return status.state === 'ready';
 }
 
+/** True when an AI service answered, even if it still needs a code. */
+export const isAIOn = (s: AIStatus) => s.state === 'ready' || s.state === 'needs-code';
+
 export const useAI = () =>
   useSyncExternalStore(
     l => {
