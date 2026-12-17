@@ -229,7 +229,7 @@ export function TargetBar({value, max, target, isOver, label}: {value: number; m
     <svg {...stylex.props(s.bar)} viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label={label}>
       <rect x="0" y="0" width="100" height="14" rx="4" fill="var(--color-track)" />
       {w > 0 ? (
-        <rect x="0" y="0" width={w} height="14" rx="4" fill={isOver ? 'var(--color-error)' : 'var(--color-text-accent)'} />
+        <rect x="0" y="0" width={w} height="14" rx="4" fill={isOver ? 'var(--color-warning)' : 'var(--color-text-accent)'} />
       ) : null}
       <rect x={tx - 0.4} y="-3" width="0.8" height="20" fill="var(--color-text-primary)" />
     </svg>

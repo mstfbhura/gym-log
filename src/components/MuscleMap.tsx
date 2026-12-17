@@ -7,7 +7,7 @@ import type {MuscleStat, MuscleState} from '../lib/logic';
 
 export const STATE_COLOR: Record<MuscleState, string> = {
   Fresh: 'var(--color-track)',
-  Ready: 'var(--color-text-accent)',
+  Ready: 'var(--color-success)',
   Recovering: 'var(--color-warning)',
   Fatigued: 'var(--color-error)',
 };
@@ -18,7 +18,7 @@ export const volColor = (v: number) =>
     : v < 10
       ? 'var(--color-warning)'
       : v <= 20
-        ? 'var(--color-text-accent)'
+        ? 'var(--color-success)'
         : 'var(--color-data-blue-3)';
 
 const s = stylex.create({

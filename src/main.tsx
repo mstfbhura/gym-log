@@ -36,7 +36,7 @@ function Root() {
     return () => mq.removeEventListener('change', on);
   }, []);
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f2f4ee' : '#111311');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f5f3f3' : '#121011');
   }, [mode]);
   const toggle = () => {
     const next = mode === 'light' ? 'dark' : 'light';

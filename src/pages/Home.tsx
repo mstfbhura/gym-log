@@ -1,4 +1,6 @@
+import {createContext, useContext} from 'react';
 import {Card} from '@astryxdesign/core/Card';
+import {List, ListItem} from '@astryxdesign/core/List';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -39,16 +41,24 @@ import {Ring, WaterGlass} from '../components/visuals';
 import {CQ} from '../lib/coach';
 import {buzz} from '../lib/fx';
 
+const HeroDark = createContext(true);
+
 function HeroShell({children}: {children: React.ReactNode}) {
-  return (
+  const isDark = useContext(HeroDark);
+  const card = (
+    <Card elevation={isDark ? 'med' : 'none'}>
+      <VStack gap={4}>
+        {children}
+        <Level />
+      </VStack>
+    </Card>
+  );
+  return isDark ? (
     <Theme theme={themes[defaultThemeSlug]} mode="dark">
-      <Card elevation="med">
-        <VStack gap={4}>
-          {children}
-          <Level />
-        </VStack>
-      </Card>
+      {card}
     </Theme>
+  ) : (
+    card
   );
 }
 
@@ -204,6 +214,8 @@ export default function Home() {
   const L = d.water * 0.25;
   const g = waterGoal(S.P);
   const ai = useAI();
+  // Preview switch for layout options (temporary).
+  const layout = new URLSearchParams(location.search).get('layout') || 'stacked';
 
   const items: {id: string; n: string; on: boolean; sub: string; auto: boolean}[] = [
     ...supps(S.P).map(x => ({id: x, n: x, on: !!d.chk[x], sub: 'Tick when taken', auto: false})),
@@ -223,143 +235,287 @@ export default function Home() {
       x.water = Math.max(0, x.water + n);
     });
 
+  const kcalRing = (size: number, stroke: number) => (
+    <Ring
+      value={s.k / t.kcal}
+      color={lk < 0 ? 'var(--color-warning)' : undefined}
+      size={size}
+      stroke={stroke}
+      label={`Calories ${pct(s.k / t.kcal)} of target`}
+    />
+  );
+  const proteinRing = (size: number, stroke: number) => (
+    <Ring value={s.p / t.p} size={size} stroke={stroke} label={`Protein ${pct(s.p / t.p)} of target`} />
+  );
+  const scoreColor = sc.total >= 80 ? 'var(--color-success)' : sc.total >= 50 ? 'var(--color-warning)' : 'var(--color-error)';
+  const scoreRing = (size: number, stroke: number) => (
+    <Ring value={sc.total / 100} color={scoreColor} size={size} stroke={stroke} label={`Fitness score ${sc.total} of 100`} />
+  );
+  const streakRing = (size: number, stroke: number) => (
+    <Ring value={Math.min(1, st / 7)} size={size} stroke={stroke} label={`Streak ${st} days`}>
+      <Icon icon={Flame} size="sm" color="accent" />
+    </Ring>
+  );
+  const kcalTitle = `Calories ${lk < 0 ? 'over' : 'left'}`;
+  const kcalBig = Math.abs(r0(lk)).toLocaleString();
+  const kcalSub = `${r0(s.k).toLocaleString()} of ${t.kcal.toLocaleString()} kcal · ${pct(s.k / t.kcal)}`;
+  const pTitle = `Protein ${lp < 0 ? 'over' : 'left'}`;
+  const pBig = `${Math.abs(r0(lp))} g`;
+  const pSub = `${r0(s.p)} of ${t.p} g · ${pct(s.p / t.p)}`;
+  const scWord = sc.total >= 85 ? 'Elite' : sc.total >= 65 ? 'Strong' : sc.total >= 40 ? 'Building' : 'Get going';
+  const scSub = scWord + (sc.total >= 95 ? ' · perfect day' : ' · next: ' + low[0].toLowerCase());
+  const stBig = `${st} ${st === 1 ? 'day' : 'days'}`;
+  const stSub = st >= 7 ? 'On fire. Keep it going' : `${7 - st} more for a week`;
+
+  const setup = t.est && (
+    <Card>
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <StackItem size="fill">
+          <Text>
+            <Text weight="semibold">Set your goals</Text> for calorie and protein targets made for your body. Using
+            defaults for now.
+          </Text>
+        </StackItem>
+        <Button label="Set goals" size="sm" onClick={() => go('goals')} />
+      </HStack>
+    </Card>
+  );
+
+  const tiles = (
+    <Grid columns={{minWidth: 150, max: 4}} gap={3}>
+      <Tile ring={kcalRing(44, 16)} title={kcalTitle} big={kcalBig} sub={kcalSub} />
+      <Tile ring={proteinRing(44, 16)} title={pTitle} big={pBig} sub={pSub} />
+      <Tile ring={scoreRing(44, 16)} title="Fitness score" big={String(sc.total)} sub={scSub} />
+      <Tile ring={streakRing(44, 16)} title="Streak" big={stBig} sub={stSub} />
+    </Grid>
+  );
+
+  const waterButtons = (
+    <HStack gap={1} wrap="wrap">
+      <Button label="−250 ml" variant="ghost" isDisabled={!d.water} onClick={() => water(-1)} />
+      <Button
+        label="+250 ml"
+        variant="primary"
+        onClick={() => {
+          buzz(15);
+          water(1);
+        }}
+      />
+      <Button label="+500 ml" onClick={() => water(2)} />
+    </HStack>
+  );
+  const waterGoalText = `Goal: ${g} litres · ${L >= g ? 'done' : (g - L).toFixed(2) + ' L to go'}`;
+
+  const waterCard = (
+    <Card>
+      <VStack gap={3}>
+        <Heading level={2}>Water</Heading>
+        <HStack gap={4} vAlign="center">
+          <WaterGlass fill={L / g} scale={1.3} />
+          <VStack gap={2}>
+            <Text size="4xl" weight="bold" hasTabularNumbers>
+              {L.toFixed(2)} L
+            </Text>
+            <Text type="supporting" color="secondary">
+              {waterGoalText}
+            </Text>
+            {waterButtons}
+          </VStack>
+        </HStack>
+      </VStack>
+    </Card>
+  );
+
+  const checklist = (
+    <Card>
+      <VStack gap={2}>
+        <HStack hAlign="between" vAlign="center">
+          <Heading level={2}>Daily checklist</Heading>
+          <Text type="supporting" color="secondary">
+            {items.filter(x => x.on).length} of {items.length} done
+          </Text>
+        </HStack>
+        {items.map(x => (
+          <CheckboxInput
+            key={x.id}
+            label={x.n}
+            description={x.sub}
+            value={x.on}
+            isReadOnly={x.auto || x.id === 'protein'}
+            onChange={on =>
+              update(D => {
+                buzz(15);
+                dayOf(D, cur).chk[x.id] = on;
+              })
+            }
+          />
+        ))}
+      </VStack>
+    </Card>
+  );
+
+  const coach = isAIOn(ai) && (
+    <VStack gap={2}>
+      <Heading level={2}>Ask your coach</Heading>
+      <HStack gap={1} wrap="wrap">
+        {CQ.slice(0, 3).map(q => (
+          <Token key={q} label={q} onClick={() => askCoach(q)} />
+        ))}
+      </HStack>
+    </VStack>
+  );
+
+  // Rows with a bar, for the split and compact layouts.
+  const statRow = (label: string, big: string, sub: string, value: number, max: number, variant?: 'success' | 'warning' | 'error') => (
+    <ListItem
+      key={label}
+      label={label}
+      description={
+        <VStack gap={1}>
+          <ProgressBar label={label} isLabelHidden value={Math.min(value, max)} max={max} variant={variant} />
+          <Text type="supporting" color="secondary">
+            {sub}
+          </Text>
+        </VStack>
+      }
+      endContent={
+        <Text size="2xl" weight="bold" hasTabularNumbers>
+          {big}
+        </Text>
+      }
+    />
+  );
+  const scoreVariant = sc.total >= 80 ? 'success' : sc.total >= 50 ? 'warning' : 'error';
+  const statList = (
+    <List hasDividers edge="flush">
+      {statRow(kcalTitle, kcalBig, kcalSub, s.k, t.kcal, lk < 0 ? 'warning' : undefined)}
+      {statRow(pTitle, pBig, pSub, s.p, t.p)}
+      {statRow('Fitness score', String(sc.total), scSub, sc.total, 100, scoreVariant)}
+      {statRow('Streak', stBig, stSub, Math.min(st, 7), 7)}
+    </List>
+  );
+
+  /* ---------- layouts ---------- */
+
+  if (layout === 'split')
+    return (
+      <VStack gap={4}>
+        {setup}
+        <Grid columns={{minWidth: 340, max: 2}} gap={4} align="start">
+          <VStack gap={4}>
+            <Hero />
+            {checklist}
+          </VStack>
+          <VStack gap={4}>
+            <Card>
+              <VStack gap={2}>
+                <Heading level={2}>Today</Heading>
+                {statList}
+              </VStack>
+            </Card>
+            {waterCard}
+          </VStack>
+        </Grid>
+        {coach}
+      </VStack>
+    );
+
+  if (layout === 'rings') {
+    const big = (ring: React.ReactNode, title: string, value: string, sub: string) => (
+      <VStack gap={2} hAlign="center">
+        {ring}
+        <VStack gap={0} hAlign="center">
+          <Text size="2xl" weight="bold" hasTabularNumbers>
+            {value}
+          </Text>
+          <Text type="supporting" color="secondary">
+            {title}
+          </Text>
+        </VStack>
+        <Text type="supporting" color="secondary">
+          {sub}
+        </Text>
+      </VStack>
+    );
+    return (
+      <VStack gap={4}>
+        {setup}
+        <Card>
+          <VStack gap={4}>
+            <HStack hAlign="between" vAlign="center">
+              <Heading level={2}>Today</Heading>
+              <HStack gap={2} vAlign="center">
+                <Icon icon={Flame} size="sm" color="accent" />
+                <Text weight="semibold">{stBig} streak</Text>
+              </HStack>
+            </HStack>
+            <Grid columns={3} gap={2}>
+              {big(kcalRing(96, 14), kcalTitle.toLowerCase(), kcalBig, `${pct(s.k / t.kcal)} eaten`)}
+              {big(proteinRing(96, 14), pTitle.toLowerCase(), pBig, `${pct(s.p / t.p)} eaten`)}
+              {big(scoreRing(96, 14), 'fitness score', String(sc.total), scWord)}
+            </Grid>
+          </VStack>
+        </Card>
+        <Hero />
+        <Grid columns={{minWidth: 320}} gap={3}>
+          {waterCard}
+          {checklist}
+        </Grid>
+        {coach}
+      </VStack>
+    );
+  }
+
+  if (layout === 'compact')
+    return (
+      <HeroDark.Provider value={false}>
+        <VStack gap={3}>
+          {setup}
+          <Hero />
+          <Card>
+            <VStack gap={2}>
+              <Heading level={2}>Today</Heading>
+              <List hasDividers edge="flush">
+                {statRow(kcalTitle, kcalBig, kcalSub, s.k, t.kcal, lk < 0 ? 'warning' : undefined)}
+                {statRow(pTitle, pBig, pSub, s.p, t.p)}
+                {statRow('Fitness score', String(sc.total), scSub, sc.total, 100, scoreVariant)}
+                {statRow('Streak', stBig, stSub, Math.min(st, 7), 7)}
+                <ListItem
+                  label="Water"
+                  description={
+                    <VStack gap={1}>
+                      <ProgressBar label="Water" isLabelHidden value={Math.min(L, g)} max={g} />
+                      <Text type="supporting" color="secondary">
+                        {waterGoalText}
+                      </Text>
+                      {waterButtons}
+                    </VStack>
+                  }
+                  endContent={
+                    <Text size="2xl" weight="bold" hasTabularNumbers>
+                      {L.toFixed(2)} L
+                    </Text>
+                  }
+                />
+              </List>
+            </VStack>
+          </Card>
+          {checklist}
+          {coach}
+        </VStack>
+      </HeroDark.Provider>
+    );
+
   return (
     <VStack gap={4}>
       <Hero />
-
-      {t.est && (
-        <Card>
-          <HStack gap={3} vAlign="center" wrap="wrap">
-            <StackItem size="fill">
-              <Text>
-                <Text weight="semibold">Set your goals</Text> for calorie and protein targets made for your body. Using
-                defaults for now.
-              </Text>
-            </StackItem>
-            <Button label="Set goals" size="sm" onClick={() => go('goals')} />
-          </HStack>
-        </Card>
-      )}
-
-      <Grid columns={{minWidth: 150, max: 4}} gap={3}>
-        <Tile
-          ring={
-            <Ring
-              value={s.k / t.kcal}
-              color={lk < 0 ? 'var(--color-error)' : undefined}
-              size={44}
-              stroke={16}
-              label={`Calories ${pct(s.k / t.kcal)} of target`}
-            />
-          }
-          title={`Calories ${lk < 0 ? 'over' : 'left'}`}
-          big={Math.abs(r0(lk)).toLocaleString()}
-          sub={`${r0(s.k).toLocaleString()} of ${t.kcal.toLocaleString()} kcal · ${pct(s.k / t.kcal)}`}
-        />
-        <Tile
-          ring={
-            <Ring value={s.p / t.p} size={44} stroke={16} label={`Protein ${pct(s.p / t.p)} of target`} />
-          }
-          title={`Protein ${lp < 0 ? 'over' : 'left'}`}
-          big={`${Math.abs(r0(lp))} g`}
-          sub={`${r0(s.p)} of ${t.p} g · ${pct(s.p / t.p)}`}
-        />
-        <Tile
-          ring={
-            <Ring
-              value={sc.total / 100}
-              color={sc.total >= 80 ? undefined : sc.total >= 50 ? 'var(--color-warning)' : 'var(--color-error)'}
-              size={44}
-              stroke={16}
-              label={`Fitness score ${sc.total} of 100`}
-            />
-          }
-          title="Fitness score"
-          big={String(sc.total)}
-          sub={
-            (sc.total >= 85 ? 'Elite' : sc.total >= 65 ? 'Strong' : sc.total >= 40 ? 'Building' : 'Get going') +
-            (sc.total >= 95 ? ' · perfect day' : ' · next: ' + low[0].toLowerCase())
-          }
-        />
-        <Tile
-          ring={
-            <Ring value={Math.min(1, st / 7)} size={44} stroke={16} label={`Streak ${st} days`}>
-              <Icon icon={Flame} size="sm" color="accent" />
-            </Ring>
-          }
-          title="Streak"
-          big={`${st} ${st === 1 ? 'day' : 'days'}`}
-          sub={st >= 7 ? 'On fire. Keep it going' : `${7 - st} more for a week`}
-        />
-      </Grid>
-
+      {setup}
+      {tiles}
       <Grid columns={{minWidth: 320}} gap={3}>
-        <Card>
-          <VStack gap={3}>
-            <Heading level={2}>Water</Heading>
-            <HStack gap={4} vAlign="center">
-              <WaterGlass fill={L / g} scale={1.3} />
-              <VStack gap={2}>
-                <Text size="4xl" weight="bold" hasTabularNumbers>
-                  {L.toFixed(2)} L
-                </Text>
-                <Text type="supporting" color="secondary">
-                  Goal: {g} litres · {L >= g ? 'done' : (g - L).toFixed(2) + ' L to go'}
-                </Text>
-                <HStack gap={1} wrap="wrap">
-                  <Button label="−250 ml" variant="ghost" isDisabled={!d.water} onClick={() => water(-1)} />
-                  <Button
-                    label="+250 ml"
-                    variant="primary"
-                    onClick={() => {
-                      buzz(15);
-                      water(1);
-                    }}
-                  />
-                  <Button label="+500 ml" onClick={() => water(2)} />
-                </HStack>
-              </VStack>
-            </HStack>
-          </VStack>
-        </Card>
-
-        <Card>
-          <VStack gap={2}>
-            <HStack hAlign="between" vAlign="center">
-              <Heading level={2}>Daily checklist</Heading>
-              <Text type="supporting" color="secondary">
-                {items.filter(x => x.on).length} of {items.length} done
-              </Text>
-            </HStack>
-            {items.map(x => (
-              <CheckboxInput
-                key={x.id}
-                label={x.n}
-                description={x.sub}
-                value={x.on}
-                isReadOnly={x.auto || x.id === 'protein'}
-                onChange={on =>
-                  update(D => {
-                    buzz(15);
-                    dayOf(D, cur).chk[x.id] = on;
-                  })
-                }
-              />
-            ))}
-          </VStack>
-        </Card>
+        {waterCard}
+        {checklist}
       </Grid>
-
-      {isAIOn(ai) && (
-      <VStack gap={2}>
-        <Heading level={2}>Ask your coach</Heading>
-        <HStack gap={1} wrap="wrap">
-          {CQ.slice(0, 3).map(q => (
-            <Token key={q} label={q} onClick={() => askCoach(q)} />
-          ))}
-        </HStack>
-      </VStack>
-      )}
+      {coach}
     </VStack>
   );
 }
