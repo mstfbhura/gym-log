@@ -729,7 +729,7 @@ export default function Workout() {
   return (
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-        <Heading level={1}>Workout</Heading>
+        <Heading level={1} type="display-3">Workout</Heading>
         <SegmentedControl label="Workout section" value={tab} onChange={v => go('workout', v)}>
           {TABS.map(([v, l]) => (
             <SegmentedControlItem key={v} value={v} label={l} />

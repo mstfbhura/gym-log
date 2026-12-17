@@ -14,7 +14,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Download} from 'lucide-react';
 import {supps, targets, waterGoal} from '../lib/logic';
 import {exportData, readBackup, useStore} from '../lib/store';
-import {getCode, setCode, useAI} from '../lib/ai';
+import {getCode, isAIOn, setCode, useAI} from '../lib/ai';
 import type {Profile} from '../lib/types';
 
 const ACT = [
@@ -51,6 +51,12 @@ const fromProfile = (p: Profile | null): Form => ({
 });
 
 function AISettings() {
+  const ai = useAI();
+  if (!isAIOn(ai)) return null;
+  return <AISettingsCard />;
+}
+
+function AISettingsCard() {
   const ai = useAI();
   const [code, setC] = useState(getCode);
   const [msg, setMsg] = useState('');
@@ -121,7 +127,7 @@ export default function Goals() {
 
   return (
     <VStack gap={4}>
-      <Heading level={1}>Goals and settings</Heading>
+      <Heading level={1} type="display-3">Goals and settings</Heading>
       <Grid columns={{minWidth: 340}} gap={4} align="start">
         <VStack gap={4}>
           <Card>
@@ -175,7 +181,7 @@ export default function Goals() {
               <Text type="supporting" color="secondary">
                 Optional. Leave blank to use the calculated numbers.
               </Text>
-              <Grid columns={{minWidth: 120}} gap={2}>
+              <Grid columns={{minWidth: 84, max: 4}} gap={2}>
                 {OVR.map(([k, l, u]) => (
                   <NumberInput
                     key={k}

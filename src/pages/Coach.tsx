@@ -79,7 +79,7 @@ export default function Coach() {
   return (
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-        <Heading level={1}>Coach</Heading>
+        <Heading level={1} type="display-3">Coach</Heading>
         {S.CO.length > 0 && (
           <Button
             size="sm"

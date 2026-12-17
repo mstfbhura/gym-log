@@ -18,8 +18,13 @@ import Progress from './pages/Progress';
 import Coach from './pages/Coach';
 import Goals from './pages/Goals';
 import LiveWorkout from './pages/LiveWorkout';
+import {useMediaQuery} from '@astryxdesign/core/hooks';
+import {isAIOn, useAI} from './lib/ai';
+import {BottomNav, BottomNavSpacer} from './components/BottomNav';
 
-const NAV: [View, string, typeof House][] = [
+export type NavItem = [View, string, typeof House];
+
+const NAV: NavItem[] = [
   ['home', 'Home', House],
   ['workout', 'Workout', Dumbbell],
   ['diet', 'Diet', Utensils],
@@ -60,15 +65,24 @@ export default function App({mode, onToggleMode}: {mode: 'light' | 'dark'; onTog
     document.title = view === 'home' ? 'FITCORE' : `${NAV.find(n => n[0] === view)![1]} · FITCORE`;
   }, [view]);
   const Page = PAGES[view];
+  const ai = useAI();
+  // The coach needs the AI service; without one its tab is hidden.
+  const nav = NAV.filter(([v]) => v !== 'coach' || isAIOn(ai));
+  const isPhone = useMediaQuery('(max-width: 767px)');
   return (
     <>
       <AppShell
+        mobileNav={false}
         topNav={
           <TopNav
             heading={<TopNavHeading heading="FITCORE" headingHref="#home" logo={<img src="./icon.svg" alt="" width={28} height={28} />} />}
-            startContent={NAV.map(([v, label, I]) => (
-              <TopNavItem key={v} label={label} href={'#' + v} isSelected={view === v} icon={<Icon icon={I} />} />
-            ))}
+            startContent={
+              isPhone
+                ? undefined
+                : nav.map(([v, label, I]) => (
+                    <TopNavItem key={v} label={label} href={'#' + v} isSelected={view === v} icon={<Icon icon={I} />} />
+                  ))
+            }
             endContent={
               <HStack gap={1} vAlign="center">
                 <DateNav />
@@ -85,12 +99,14 @@ export default function App({mode, onToggleMode}: {mode: 'light' | 'dark'; onTog
         <Layout
           contentWidth={960}
           content={
-            <LayoutContent padding={4}>
+            <LayoutContent padding={isPhone ? 3 : 4}>
               <Page />
+              {isPhone && <BottomNavSpacer />}
             </LayoutContent>
           }
         />
       </AppShell>
+      {isPhone && <BottomNav items={nav} view={view} />}
       <LiveWorkout />
     </>
   );
